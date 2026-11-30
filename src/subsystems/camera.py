@@ -15,7 +15,7 @@ class camera(subsystem):
             self.hasCam=False
 
             for i in enumerate_cameras(cv2.CAP_V4L2):   
-                //print("|"+i.name+"|", camName, i.name==camName)
+                # print("|"+i.name+"|", camName, i.name==camName)
 
                 if i.name==camName:
                     self.camera=cv2.VideoCapture(i.index)
@@ -26,7 +26,7 @@ class camera(subsystem):
             
         self.shouldServe=shouldServe
         
-        self.default = cv2.imread("CameraNotFound.jpg", cv2.IMREAD_COLOR)
+        self.default = cv2.imread("CameraNotFound.png", cv2.IMREAD_COLOR)
         if self.default.__class__ == None:
             raise Exception("Could not find default camera image")
 
