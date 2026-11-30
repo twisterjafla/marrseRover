@@ -12,49 +12,54 @@ class camera(subsystem):
         if camName==None: # type: ignore
             self.camera = cv2.VideoCapture(0)
         else:
-            hasFound=False
+            self.hasCam=False
 
             for i in enumerate_cameras(cv2.CAP_V4L2):   
-                print("|"+i.name+"|", camName, i.name==camName)
+                //print("|"+i.name+"|", camName, i.name==camName)
 
                 if i.name==camName:
                     self.camera=cv2.VideoCapture(i.index)
-                    hasFound=True
+                    self.hasCam=True
                     break
                     
-            if not hasFound:
-                raise RuntimeError('Camera not found!')
+            
             
         self.shouldServe=shouldServe
         
         self.default = cv2.imread("CameraNotFound.jpg", cv2.IMREAD_COLOR)
-        if self.default==None:
+        if self.default.__class__ == None:
             raise Exception("Could not find default camera image")
 
         subsystem.__init__(self, parent, "camera")
 
 
-    def start(self):
+    def loop(self):
         if self.shouldServe:
             self.httpd= http.server.ThreadingHTTPServer((camera.IP, camera.PORT), lambda Any, _RetAddress, ThreadingHTTPServer : cameraServer(Any,_RetAddress, ThreadingHTTPServer, self)) # type: ignore
             self.httpd.serve_forever()
-        super().start()
-
-    def main(self):
-        pass
-
+            
+        else:
+            super().loop()
 
 
     
-    
+
+    def getFrame(self, giveDefualt:bool=True)->bytes:
+        if not self.hasCam:
+            success=False
+        else:
+            success, frame = self.camera.read()
 
 
-    def getFrame(self)->bytes:
-        success, frame = self.camera.read()
         if not success:
+            if not giveDefualt:
+                return None # type: ignore
+            
             _, jpeg =  cv2.imencode(".jpg", self.default)
             return jpeg.tobytes()
-        _, jpeg = cv2.imencode('.jpg', frame)
+        
+        
+        _, jpeg = cv2.imencode('.jpg', frame) # type: ignore
         return jpeg.tobytes()
 
 

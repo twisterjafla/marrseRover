@@ -28,7 +28,6 @@ class subsystem:
 
     def loop(self):
         while (self.shouldLive):
-
             timestamp = time.time()
             self.main()
             if (timestamp + self.loopTime/1000 >= time.time()):

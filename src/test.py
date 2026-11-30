@@ -5,8 +5,9 @@ from constants import constants
 from subsystems.camera import camera
 
 def main():
-    camera(None, constants.realCamName)
+    cam = camera(None, constants.testCamName)
     while True:
+
         time.sleep(1)
 
 
