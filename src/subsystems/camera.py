@@ -27,7 +27,9 @@ class camera(subsystem):
             
         self.shouldServe=shouldServe
         
-
+        self.default = cv2.imread("CameraNotFound.jpg", cv2.IMREAD_COLOR)
+        if self.default==None:
+            raise Exception("Could not find default camera image")
 
         subsystem.__init__(self, parent, "camera")
 
@@ -50,7 +52,8 @@ class camera(subsystem):
     def getFrame(self)->bytes:
         success, frame = self.camera.read()
         if not success:
-            return None # type: ignore
+            _, jpeg =  cv2.imencode(".jpg", self.default)
+            return jpeg.tobytes()
         _, jpeg = cv2.imencode('.jpg', frame)
         return jpeg.tobytes()
 
